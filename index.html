@@ -202,9 +202,45 @@
           </div>
 
           <div class="col-lg-5">
-            <div class="editorial-visual-frame">
+            <div class="editorial-visual-frame" id="editorialParallaxFrame">
               <span class="section-index" style="color:#F07A48;">Fokus Pemeriksaan · Carrier 60L</span>
-              <img src="assets/img/carrier-60l.png" width="340" height="340" loading="lazy" alt="Carrier 60L Torso dengan sabuk pinggang dan rangka punggung">
+              <div class="editorial-parallax-stage">
+                <img
+                  class="editorial-floater editorial-floater-left"
+                  src="assets/img/headlamp.png"
+                  width="92"
+                  height="92"
+                  loading="lazy"
+                  alt=""
+                  aria-hidden="true"
+                  data-scroll-parallax
+                  data-py="-30"
+                  data-px="-12"
+                  data-prot="-14"
+                >
+                <img
+                  class="editorial-floater editorial-floater-right"
+                  src="assets/img/kompor-nesting.png"
+                  width="96"
+                  height="96"
+                  loading="lazy"
+                  alt=""
+                  aria-hidden="true"
+                  data-scroll-parallax
+                  data-py="28"
+                  data-px="12"
+                  data-prot="12"
+                >
+                <img
+                  id="editorialCarrierImg"
+                  class="editorial-carrier-img"
+                  src="assets/img/carrier-60l.png"
+                  width="320"
+                  height="320"
+                  loading="lazy"
+                  alt="Carrier 60L Torso dengan sabuk pinggang dan rangka punggung"
+                >
+              </div>
               <dl class="editorial-spec-list">
                 <div>
                   <dt>Hitungan 1 Hari</dt>
@@ -230,14 +266,14 @@
     </section>
 
     <!-- SECTION 3: ENAM PERLENGKAPAN, SATU PENDAKIAN (Adaptasi Video 2 Finale) -->
-    <section class="camp-converge-section surface-dark">
+    <section class="camp-converge-section surface-dark" id="campConvergeSection">
       <div class="container">
         <div class="row align-items-end g-3">
           <div class="col-lg-8">
             <span class="section-index">02 · Perlengkapan Inti</span>
             <h2 class="editorial-headline text-white mb-2">Enam Perlengkapan, Satu Pendakian</h2>
             <p class="mb-0" style="color:#C2C9C3;max-width:56ch;">
-              Pilih perlengkapan satuan sesuai yang belum kamu punya di rumah. Klik salah satu item di bawah untuk langsung memasukkannya ke Perakit Paket.
+              Scroll untuk melihat enam alat inti menyatu ke satu matras camp. Klik alat mana saja pada matras maupun daftar untuk langsung memasukkannya ke Perakit Paket.
             </p>
           </div>
           <div class="col-lg-4 text-lg-end">
@@ -245,7 +281,24 @@
           </div>
         </div>
 
-        <div class="camp-wheel-grid" id="sixGearGrid" data-reveal-group></div>
+        <div class="row g-4 align-items-center mt-2">
+          <div class="col-lg-5">
+            <div class="camp-ring-stage" id="campConvergeStage" aria-label="Visualisasi enam perlengkapan inti menyatu ke matras camp">
+              <div class="camp-ring-mat" id="campRingMat">
+                <div class="camp-ring-orbit" aria-hidden="true"></div>
+                <div class="camp-ring-center">
+                  <span class="camp-ring-kicker">6 ALAT INTI</span>
+                  <strong class="camp-ring-title">SATU MATRAS</strong>
+                  <a class="camp-ring-cta" href="booking.html?preset=couple">Rakit Paket</a>
+                </div>
+                <div class="camp-ring-nodes" id="campRingNodes"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="camp-wheel-grid" id="sixGearGrid" data-reveal-group></div>
+          </div>
+        </div>
       </div>
     </section>
 

@@ -340,33 +340,255 @@
 
   function initSixGearGrid() {
     const grid = document.getElementById("sixGearGrid");
-    if (!grid || !window.JejakStore) return;
+    const ringNodesWrap = document.getElementById("campRingNodes");
+    if (!window.JejakStore) return;
     const sixItems = window.JejakStore.getCatalog().slice(0, 6);
-    grid.innerHTML = sixItems
-      .map(function (item) {
-        return (
-          '<a class="camp-wheel-tile" data-reveal-item href="booking.html?add=' +
-          encodeURIComponent(item.id) +
-          '">' +
-          '<div class="camp-wheel-meta">' +
-          '<span class="camp-wheel-code">' + item.code + "</span>" +
-          '<span class="camp-wheel-price tabular-nums">' +
-          window.JejakStore.formatRupiah(item.pricePerDay) +
-          "/hari</span>" +
-          "</div>" +
-          '<img src="' +
-          item.image +
-          '" width="160" height="140" loading="lazy" alt="' +
-          item.name +
-          '">' +
-          '<div>' +
-          '<h3 class="camp-wheel-name">' + item.shortName + "</h3>" +
-          '<p class="mb-0 small" style="color:#C2C9C3;">' + item.categoryLabel + " · " + item.weightKg + " kg</p>" +
-          "</div>" +
-          "</a>"
-        );
-      })
-      .join("");
+
+    if (grid) {
+      grid.innerHTML = sixItems
+        .map(function (item) {
+          return (
+            '<a class="camp-wheel-tile" data-reveal-item data-gear-link-id="' +
+            item.id +
+            '" href="booking.html?add=' +
+            encodeURIComponent(item.id) +
+            '">' +
+            '<div class="camp-wheel-meta">' +
+            '<span class="camp-wheel-code">' + item.code + "</span>" +
+            '<span class="camp-wheel-price tabular-nums">' +
+            window.JejakStore.formatRupiah(item.pricePerDay) +
+            "/hari</span>" +
+            "</div>" +
+            '<img src="' +
+            item.image +
+            '" width="132" height="112" loading="lazy" alt="' +
+            item.name +
+            '">' +
+            '<div>' +
+            '<h3 class="camp-wheel-name">' + item.shortName + "</h3>" +
+            '<p class="mb-0 small" style="color:#C2C9C3;">' + item.categoryLabel + " · " + item.weightKg + " kg</p>" +
+            "</div>" +
+            "</a>"
+          );
+        })
+        .join("");
+    }
+
+    if (ringNodesWrap) {
+      const radiusX = 36.2;
+      const radiusY = 35.6;
+      ringNodesWrap.innerHTML = sixItems
+        .map(function (item, idx) {
+          const angleDeg = -90 + idx * 60;
+          const angleRad = (angleDeg * Math.PI) / 180;
+          const leftPct = (50 + Math.cos(angleRad) * radiusX).toFixed(2);
+          const topPct = (48.4 + Math.sin(angleRad) * radiusY).toFixed(2);
+          return (
+            '<a class="camp-ring-node" href="booking.html?add=' +
+            encodeURIComponent(item.id) +
+            '" data-gear-link-id="' +
+            item.id +
+            '" data-ring-angle="' +
+            angleDeg +
+            '" style="left:' +
+            leftPct +
+            "%;top:" +
+            topPct +
+            '%;" aria-label="Rakit ' +
+            item.name +
+            " (" +
+            window.JejakStore.formatRupiah(item.pricePerDay) +
+            '/hari)">' +
+            '<span class="camp-ring-node-img-wrap">' +
+            '<img src="' +
+            item.image +
+            '" width="78" height="78" loading="lazy" alt="">' +
+            "</span>" +
+            '<span class="camp-ring-node-label">' +
+            item.shortName +
+            "</span>" +
+            "</a>"
+          );
+        })
+        .join("");
+
+      // Bidirectional hover highlight antara Matras Melingkar & Grid 6 Alat (hanya di perangkat fine pointer)
+      const finePointer =
+        window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      if (finePointer && grid) {
+        function setLinkedHover(gearId, active) {
+          const selector = '[data-gear-link-id="' + gearId + '"]';
+          document.querySelectorAll(selector).forEach(function (el) {
+            el.classList.toggle("is-linked-hover", active);
+          });
+        }
+
+        ringNodesWrap.querySelectorAll("[data-gear-link-id]").forEach(function (node) {
+          const id = node.getAttribute("data-gear-link-id");
+          node.addEventListener("mouseenter", function () { setLinkedHover(id, true); });
+          node.addEventListener("mouseleave", function () { setLinkedHover(id, false); });
+          node.addEventListener("focus", function () { setLinkedHover(id, true); });
+          node.addEventListener("blur", function () { setLinkedHover(id, false); });
+        });
+
+        grid.querySelectorAll("[data-gear-link-id]").forEach(function (tile) {
+          const id = tile.getAttribute("data-gear-link-id");
+          tile.addEventListener("mouseenter", function () { setLinkedHover(id, true); });
+          tile.addEventListener("mouseleave", function () { setLinkedHover(id, false); });
+        });
+      }
+    }
+  }
+
+  /**
+   * Scroll-linked Parallax (Section 2) & Circular Mat Convergence (Section 3)
+   * Menggunakan transform/opacity langsung pada elemen (GPU-composited),
+   * passive scroll + requestAnimationFrame, tanpa membajak scroll (no scroll-jacking),
+   * dan otomatis dikunci ke posisi diam saat Reduced Motion aktif.
+   */
+  function initScrollChoreography() {
+    const parallaxFrame = document.getElementById("editorialParallaxFrame");
+    const carrierImg = document.getElementById("editorialCarrierImg");
+    const floaters = parallaxFrame
+      ? Array.prototype.slice.call(parallaxFrame.querySelectorAll("[data-scroll-parallax]"))
+      : [];
+
+    const convergeStage = document.getElementById("campConvergeStage");
+    const ringMat = document.getElementById("campRingMat");
+    const ringNodes = convergeStage
+      ? Array.prototype.slice.call(convergeStage.querySelectorAll(".camp-ring-node"))
+      : [];
+
+    if (!parallaxFrame && !convergeStage) return;
+
+    let rafId = null;
+
+    function clamp01(v) {
+      return v < 0 ? 0 : v > 1 ? 1 : v;
+    }
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function updateFrame() {
+      rafId = null;
+      const reduced = window.JejakMotion && window.JejakMotion.isReducedMotion();
+      const vh = window.innerHeight || 800;
+      const vw = window.innerWidth || 1200;
+
+      // 1) Section 2: Scroll-linked parallax pada Carrier & 2 gear pendamping
+      if (parallaxFrame && carrierImg) {
+        if (reduced) {
+          carrierImg.style.transform = "";
+          floaters.forEach(function (el) { el.style.transform = ""; });
+        } else {
+          const rect = parallaxFrame.getBoundingClientRect();
+          if (rect.bottom > -120 && rect.top < vh + 120) {
+            // progress -1 (baru masuk dari bawah) -> 0 (tengah layar) -> +1 (keluar ke atas)
+            const centerOffset = (rect.top + rect.height * 0.5 - vh * 0.5) / (vh * 0.65);
+            const norm = Math.max(-1, Math.min(1, centerOffset));
+            const mobileDamp = vw < 576 ? 0.55 : 1;
+
+            const carrierY = norm * 22 * mobileDamp;
+            const carrierRot = -norm * 3.5 * mobileDamp;
+            const carrierScale = 1 + (1 - Math.abs(norm)) * 0.035;
+            carrierImg.style.transform =
+              "translate3d(0, " +
+              carrierY.toFixed(1) +
+              "px, 0) rotate(" +
+              carrierRot.toFixed(2) +
+              "deg) scale(" +
+              carrierScale.toFixed(3) +
+              ")";
+
+            floaters.forEach(function (el) {
+              const py = parseFloat(el.getAttribute("data-py") || "24") * mobileDamp;
+              const px = parseFloat(el.getAttribute("data-px") || "10") * mobileDamp;
+              const prot = parseFloat(el.getAttribute("data-prot") || "10") * mobileDamp;
+              const ty = norm * py;
+              const tx = norm * px;
+              const rot = norm * prot;
+              el.style.transform =
+                "translate3d(" +
+                tx.toFixed(1) +
+                "px, " +
+                ty.toFixed(1) +
+                "px, 0) rotate(" +
+                rot.toFixed(2) +
+                "deg)";
+            });
+          }
+        }
+      }
+
+      // 2) Section 3: 6 Gear menyatu secara radial ke Matras Camp saat di-scroll
+      if (convergeStage && ringMat && ringNodes.length > 0) {
+        if (reduced) {
+          ringMat.style.transform = "";
+          ringNodes.forEach(function (node) {
+            node.style.transform = "translate3d(-50%, -50%, 0)";
+            node.style.opacity = "1";
+          });
+        } else {
+          const rect = convergeStage.getBoundingClientRect();
+          // Mulai menyatu saat bagian atas panggung masuk 95% tinggi layar, selesai 100% saat mencapai ~40% tinggi layar
+          const rawP = clamp01((vh * 0.96 - rect.top) / (vh * 0.58));
+          const eased = easeOutCubic(rawP);
+          const remain = 1 - eased;
+          const travelRadius = vw < 576 ? 62 : 108;
+
+          const matScale = 0.92 + eased * 0.08;
+          ringMat.style.transform = "scale(" + matScale.toFixed(3) + ")";
+
+          ringNodes.forEach(function (node, idx) {
+            const angleDeg = parseFloat(node.getAttribute("data-ring-angle") || "0");
+            const rad = (angleDeg * Math.PI) / 180;
+            const outX = Math.cos(rad) * travelRadius * remain;
+            const outY = Math.sin(rad) * travelRadius * remain;
+            const spinDir = idx % 2 === 0 ? 1 : -1;
+            const rot = spinDir * 14 * remain;
+            const scale = 0.86 + eased * 0.14;
+            const opacity = 0.28 + eased * 0.72;
+
+            node.style.transform =
+              "translate3d(calc(-50% + " +
+              outX.toFixed(1) +
+              "px), calc(-50% + " +
+              outY.toFixed(1) +
+              "px), 0) rotate(" +
+              rot.toFixed(2) +
+              "deg) scale(" +
+              scale.toFixed(3) +
+              ")";
+            node.style.opacity = opacity.toFixed(3);
+          });
+        }
+      }
+    }
+
+    function scheduleUpdate() {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateFrame);
+    }
+
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+
+    // Pantau perubahan mode Reduced Motion (tombol footer atau preferensi OS)
+    if (window.MutationObserver) {
+      const mo = new MutationObserver(scheduleUpdate);
+      mo.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-reduced-motion"]
+      });
+    }
+    if (window.matchMedia) {
+      const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (mq.addEventListener) mq.addEventListener("change", scheduleUpdate);
+    }
+
+    updateFrame();
   }
 
   function initHomePresetKits() {
@@ -464,6 +686,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     initShowcase();
     initSixGearGrid();
+    initScrollChoreography();
     initHomePresetKits();
   });
 })();

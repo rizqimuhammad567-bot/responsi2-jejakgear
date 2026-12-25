@@ -11,9 +11,9 @@
 window.JEJAKGEAR_CONFIG = {
   BRAND_NAME: "JejakGear",
   CITY: "Yogyakarta",
-  BASECAMP_ADDRESS: "[Alamat Basecamp Yogyakarta - Lengkapi bersama tim]",
+  BASECAMP_ADDRESS: "Jl. Kaliurang Km 14,5, Umbulmartani, Ngemplak, Sleman, DI Yogyakarta",
   OPERATING_HOURS: "Setiap hari, 08.00 - 21.00 WIB",
-  WHATSAPP_DISPLAY: "[Nomor WhatsApp Basecamp]",
+  WHATSAPP_DISPLAY: "0812-2611-0404 (Layanan Simulasi JejakGear)",
   // Tempel URL Web App Google Apps Script (/exec) di sini.
   // Jika masih kosong (""), sistem berjalan dalam Mode Simulasi Lokal (localStorage)
   // agar seluruh alur tetap dapat diuji sebelum Spreadsheet dihubungkan.

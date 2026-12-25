@@ -484,15 +484,15 @@
           floaters.forEach(function (el) { el.style.transform = ""; });
         } else {
           const rect = parallaxFrame.getBoundingClientRect();
-          if (rect.bottom > -120 && rect.top < vh + 120) {
+          if (rect.bottom > -160 && rect.top < vh + 160) {
             // progress -1 (baru masuk dari bawah) -> 0 (tengah layar) -> +1 (keluar ke atas)
-            const centerOffset = (rect.top + rect.height * 0.5 - vh * 0.5) / (vh * 0.65);
+            const centerOffset = (rect.top + rect.height * 0.5 - vh * 0.5) / (vh * 0.55);
             const norm = Math.max(-1, Math.min(1, centerOffset));
-            const mobileDamp = vw < 576 ? 0.55 : 1;
+            const mobileDamp = vw < 576 ? 0.82 : 1;
 
-            const carrierY = norm * 22 * mobileDamp;
-            const carrierRot = -norm * 3.5 * mobileDamp;
-            const carrierScale = 1 + (1 - Math.abs(norm)) * 0.035;
+            const carrierY = norm * 46 * mobileDamp;
+            const carrierRot = -norm * 8.5 * mobileDamp;
+            const carrierScale = 0.94 + (1 - Math.abs(norm)) * 0.1;
             carrierImg.style.transform =
               "translate3d(0, " +
               carrierY.toFixed(1) +
@@ -503,9 +503,9 @@
               ")";
 
             floaters.forEach(function (el) {
-              const py = parseFloat(el.getAttribute("data-py") || "24") * mobileDamp;
-              const px = parseFloat(el.getAttribute("data-px") || "10") * mobileDamp;
-              const prot = parseFloat(el.getAttribute("data-prot") || "10") * mobileDamp;
+              const py = parseFloat(el.getAttribute("data-py") || "60") * mobileDamp;
+              const px = parseFloat(el.getAttribute("data-px") || "22") * mobileDamp;
+              const prot = parseFloat(el.getAttribute("data-prot") || "28") * mobileDamp;
               const ty = norm * py;
               const tx = norm * px;
               const rot = norm * prot;
@@ -532,13 +532,13 @@
           });
         } else {
           const rect = convergeStage.getBoundingClientRect();
-          // Mulai menyatu saat bagian atas panggung masuk 95% tinggi layar, selesai 100% saat mencapai ~40% tinggi layar
-          const rawP = clamp01((vh * 0.96 - rect.top) / (vh * 0.58));
+          // Mulai menyatu saat bagian atas panggung masuk 98% tinggi layar, selesai 100% saat mendekati tengah layar
+          const rawP = clamp01((vh * 0.98 - rect.top) / (vh * 0.68));
           const eased = easeOutCubic(rawP);
           const remain = 1 - eased;
-          const travelRadius = vw < 576 ? 62 : 108;
+          const travelRadius = vw < 576 ? 95 : 155;
 
-          const matScale = 0.92 + eased * 0.08;
+          const matScale = 0.88 + eased * 0.12;
           ringMat.style.transform = "scale(" + matScale.toFixed(3) + ")";
 
           ringNodes.forEach(function (node, idx) {
@@ -547,9 +547,9 @@
             const outX = Math.cos(rad) * travelRadius * remain;
             const outY = Math.sin(rad) * travelRadius * remain;
             const spinDir = idx % 2 === 0 ? 1 : -1;
-            const rot = spinDir * 14 * remain;
-            const scale = 0.86 + eased * 0.14;
-            const opacity = 0.28 + eased * 0.72;
+            const rot = spinDir * 26 * remain;
+            const scale = 0.78 + eased * 0.22;
+            const opacity = 0.2 + eased * 0.8;
 
             node.style.transform =
               "translate3d(calc(-50% + " +

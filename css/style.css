@@ -698,7 +698,7 @@ input[type="button"] {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: clamp(240px, 28vw, 330px);
+  min-height: clamp(260px, 29vw, 345px);
   margin: 8px 0 18px;
 }
 
@@ -706,7 +706,7 @@ input[type="button"] {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 290px;
+  max-width: 285px;
   height: auto;
   aspect-ratio: 1 / 1;
   object-fit: contain;
@@ -719,34 +719,37 @@ input[type="button"] {
 .editorial-floater {
   position: absolute;
   z-index: 1;
-  width: clamp(64px, 7.5vw, 90px);
-  height: clamp(64px, 7.5vw, 90px);
+  width: clamp(72px, 8.5vw, 104px);
+  height: clamp(72px, 8.5vw, 104px);
   object-fit: contain;
-  opacity: 0.88;
+  opacity: 0.92;
   pointer-events: none;
-  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.36));
+  filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.4));
   will-change: transform;
 }
 
 .editorial-floater-left {
-  top: 12px;
-  left: 4px;
+  top: 14px;
+  left: 6px;
 }
 
 .editorial-floater-right {
-  bottom: 14px;
-  right: 4px;
+  bottom: 18px;
+  right: 6px;
 }
 
 @media (max-width: 575.98px) {
   .editorial-floater {
-    width: 60px;
-    height: 60px;
-    opacity: 0.78;
+    width: 72px;
+    height: 72px;
+    opacity: 0.88;
   }
 }
 
 .editorial-spec-list {
+  position: relative;
+  z-index: 3;
+  background-color: var(--jg-pine);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;

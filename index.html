@@ -89,14 +89,14 @@
           <span id="heroWeightMeta" class="tabular-nums">Berat 3.2 kg · Stok 8 unit</span>
         </div>
 
-        <div class="hero-showcase-arena">
+        <div class="hero-showcase-arena" id="heroShowcaseArena">
           <div class="hero-giant-word" aria-hidden="true">
             <span id="heroGiantWord">TENDA</span>
           </div>
 
           <div class="hero-gear-cluster">
             <button type="button" class="hero-side-preview" id="heroPrevPreview" aria-label="Lihat gear sebelumnya">
-              <img id="heroPrevPreviewImg" src="assets/img/headlamp.png" width="160" height="160" alt="">
+              <img id="heroPrevPreviewImg" src="assets/img/headlamp.png" width="160" height="160" draggable="false" alt="">
               <span class="hero-side-label" id="heroPrevPreviewLabel">Headlamp</span>
             </button>
 
@@ -108,15 +108,17 @@
                 width="410"
                 height="410"
                 fetchpriority="high"
+                draggable="false"
                 alt="Tenda Dome 4P, kapasitas 4 orang, double layer PU 3000mm, frame alloy"
               >
             </figure>
 
             <button type="button" class="hero-side-preview" id="heroNextPreview" aria-label="Lihat gear berikutnya">
-              <img id="heroNextPreviewImg" src="assets/img/carrier-60l.png" width="160" height="160" alt="">
+              <img id="heroNextPreviewImg" src="assets/img/carrier-60l.png" width="160" height="160" draggable="false" alt="">
               <span class="hero-side-label" id="heroNextPreviewLabel">Carrier 60L</span>
             </button>
           </div>
+          <p class="hero-swipe-hint d-lg-none">Geser foto atau ketuk gear di kiri/kanan</p>
         </div>
 
         <div class="hero-bottom-bar">

@@ -418,6 +418,22 @@ input[type="button"] {
   justify-items: center;
   min-height: clamp(320px, 46vw, 490px);
   padding: 16px 0;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+
+.hero-showcase-arena.is-dragging {
+  cursor: grabbing;
+}
+
+.hero-swipe-hint {
+  position: relative;
+  z-index: 2;
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: rgba(246, 244, 238, 0.76);
+  text-align: center;
 }
 
 /* Monumental Display Word sitting BEHIND the gear image (Video 2 signature) */
@@ -1596,20 +1612,37 @@ body.has-cart-dock {
   }
 
   .hero-gear-cluster {
-    grid-template-columns: 1fr;
+    grid-template-columns: 84px minmax(0, 1fr) 84px;
+    gap: 6px;
   }
 
   .hero-side-preview {
-    display: none;
+    padding: 6px 2px;
+    min-width: 56px;
+    min-height: 64px;
+    gap: 4px;
+  }
+
+  .hero-side-preview img {
+    width: 72px;
+    height: 72px;
+    opacity: 0.82;
+  }
+
+  .hero-side-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    text-align: center;
+    line-height: 1.1;
   }
 
   .hero-giant-word span {
-    transform: translateY(-28%);
+    transform: translateY(-20%);
   }
 
   .hero-bottom-bar {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 14px;
     align-items: start;
   }
 
@@ -1641,9 +1674,59 @@ body.has-cart-dock {
     gap: 6px;
   }
 
+  .hero-stage {
+    padding: 16px 0 30px;
+  }
+
+  .hero-top-meta {
+    padding-bottom: 12px;
+    font-size: 0.82rem;
+    gap: 6px;
+  }
+
   .hero-showcase-arena {
-    min-height: 290px;
-    padding-top: 30px;
+    min-height: 235px;
+    padding: 16px 0 10px;
+  }
+
+  .hero-gear-cluster {
+    grid-template-columns: 60px minmax(0, 1fr) 60px;
+    gap: 2px;
+  }
+
+  .hero-side-preview {
+    padding: 4px 0;
+    min-width: 52px;
+    min-height: 64px;
+  }
+
+  .hero-side-preview img {
+    width: 56px;
+    height: 56px;
+    opacity: 0.84;
+  }
+
+  .hero-side-label {
+    font-size: 0.66rem;
+    letter-spacing: 0.02em;
+  }
+
+  .hero-main-figure {
+    min-height: 196px;
+  }
+
+  .hero-main-img {
+    width: clamp(185px, 52vw, 232px);
+    height: clamp(185px, 52vw, 232px);
+  }
+
+  .hero-giant-word span {
+    font-size: clamp(5.2rem, 23vw, 7.6rem);
+    transform: translateY(-18%);
+  }
+
+  .hero-bottom-bar {
+    padding-top: 14px;
   }
 
   .camp-wheel-grid {

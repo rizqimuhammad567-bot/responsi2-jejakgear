@@ -8,6 +8,8 @@
     const heroStage = document.getElementById("heroStage");
     if (!heroStage || !window.JejakStore) return;
 
+    const arenaEl = document.getElementById("heroShowcaseArena");
+
     const featured = window.JejakStore.getCatalog().slice(0, 5);
     if (featured.length === 0) return;
 
@@ -67,7 +69,7 @@
       });
     }
 
-    function goTo(index, direction, originImgEl) {
+    function goTo(index, direction, originImgEl, releaseVelocityX) {
       let originDelta = null;
       if (originImgEl && mainImgEl) {
         const sRect = originImgEl.getBoundingClientRect();
@@ -159,12 +161,17 @@
           ? { x: originDelta.x, y: originDelta.y, scale: originDelta.scale, rotate: direction * 2, opacity: 0.65 }
           : { x: direction > 0 ? 58 : -58, y: 0, scale: 0.9, rotate: direction * 3.5, opacity: 0.28 };
 
+        const springOpts = { stiffness: 270, damping: 23, mass: 1 };
+        if (typeof releaseVelocityX === "number" && Number.isFinite(releaseVelocityX)) {
+          springOpts.velocity = { x: Math.max(-900, Math.min(900, releaseVelocityX)) };
+        }
+
         activeAnimations.push(
           window.JejakMotion.springAnimate(
             mainImgEl,
             fromSpring,
             { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 },
-            { stiffness: 270, damping: 23, mass: 1 }
+            springOpts
           )
         );
       }
@@ -230,6 +237,102 @@
         goTo(currentIndex + 1, 1, null);
       }
     });
+
+    // Gesture 1:1 Pointer/Touch Swipe di #heroShowcaseArena (Track -> Release Physics)
+    if (arenaEl && mainImgEl) {
+      let pointerId = null;
+      let startX = 0;
+      let startY = 0;
+      let startTime = 0;
+      let lastX = 0;
+      let dragLocked = false;
+      let ignoreGesture = false;
+
+      arenaEl.addEventListener("pointerdown", function (e) {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        if (e.target && e.target.closest && e.target.closest(".hero-side-preview")) {
+          return;
+        }
+        stopInFlight();
+        pointerId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        lastX = e.clientX;
+        startTime = performance.now();
+        dragLocked = false;
+        ignoreGesture = false;
+      });
+
+      arenaEl.addEventListener("pointermove", function (e) {
+        if (pointerId === null || e.pointerId !== pointerId || ignoreGesture) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+
+        if (!dragLocked) {
+          if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
+            ignoreGesture = true;
+            return;
+          }
+          if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+            dragLocked = true;
+            arenaEl.classList.add("is-dragging");
+            if (arenaEl.setPointerCapture) {
+              try { arenaEl.setPointerCapture(pointerId); } catch (_err) {}
+            }
+          } else {
+            return;
+          }
+        }
+
+        lastX = e.clientX;
+        const clampedDx = Math.max(-140, Math.min(140, dx));
+        const tilt = clampedDx * 0.035;
+        mainImgEl.style.transform =
+          "translate3d(" + clampedDx.toFixed(1) + "px, 0, 0) rotate(" + tilt.toFixed(2) + "deg)";
+        if (giantWordEl) {
+          giantWordEl.style.translate = (clampedDx * 0.22).toFixed(1) + "px 0";
+        }
+      });
+
+      function finishDrag(e) {
+        if (pointerId === null || e.pointerId !== pointerId) return;
+        const wasLocked = dragLocked;
+        const dx = lastX - startX;
+        const dt = Math.max(16, performance.now() - startTime);
+        const velocityPxMs = dx / dt;
+
+        pointerId = null;
+        dragLocked = false;
+        ignoreGesture = false;
+        arenaEl.classList.remove("is-dragging");
+        if (giantWordEl) giantWordEl.style.translate = "";
+
+        if (!wasLocked) return;
+
+        const passedDistance = Math.abs(dx) >= 48;
+        const passedVelocity = Math.abs(velocityPxMs) >= 0.32 && Math.abs(dx) >= 20;
+
+        if (passedDistance || passedVelocity) {
+          const dir = dx < 0 ? 1 : -1;
+          mainImgEl.style.transform = "";
+          goTo(currentIndex + dir, dir, null, velocityPxMs * 350);
+        } else if (window.JejakMotion) {
+          // Snap-back cepat dengan spring saat swipe dibatalkan
+          const clampedDx = Math.max(-140, Math.min(140, dx));
+          window.JejakMotion.springAnimate(
+            mainImgEl,
+            { x: clampedDx, y: 0, scale: 1, rotate: clampedDx * 0.035, opacity: 1 },
+            { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 },
+            { stiffness: 380, damping: 28, mass: 1 }
+          );
+        } else {
+          mainImgEl.style.transform = "";
+        }
+      }
+
+      arenaEl.addEventListener("pointerup", finishDrag);
+      arenaEl.addEventListener("pointercancel", finishDrag);
+    }
 
     renderDots();
     goTo(0, 0, null);

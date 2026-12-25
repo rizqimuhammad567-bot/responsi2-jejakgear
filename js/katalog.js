@@ -356,20 +356,6 @@
         });
       });
 
-      grid.querySelectorAll("[data-inc]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          window.JejakStore.addItem(btn.getAttribute("data-inc"), 1);
-          renderGrid(false);
-        });
-      });
-
-      grid.querySelectorAll("[data-dec]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          window.JejakStore.addItem(btn.getAttribute("data-dec"), -1);
-          renderGrid(false);
-        });
-      });
-
       grid.querySelectorAll("[data-open-detail]").forEach(function (btn) {
         btn.addEventListener("click", function () {
           const card = btn.closest(".gear-card");
@@ -379,6 +365,39 @@
       });
 
       updateCartDock();
+    }
+
+    // Press-and-hold auto-repeat untuk tombol - dan + di Katalog (update in-place agar tombol tidak hancur saat ditahan)
+    if (window.JejakMotion && window.JejakMotion.bindHoldRepeat) {
+      window.JejakMotion.bindHoldRepeat(grid, "[data-inc], [data-dec]", function (key) {
+        const delta = key.action === "inc" ? 1 : -1;
+        const item = window.JejakStore.getItemById(key.id);
+        if (!item) return false;
+
+        const beforeQty = window.JejakStore.loadState().items[key.id] || 0;
+        const nextState = window.JejakStore.addItem(key.id, delta);
+        const afterQty = nextState.items[key.id] || 0;
+
+        if (afterQty === 0) {
+          renderGrid(false);
+          return false;
+        }
+
+        // Update angka & tombol disabled langsung di DOM tanpa render ulang seluruh kartu
+        const card = grid.querySelector('[data-gear-card="' + key.id + '"]');
+        if (card) {
+          const valEl = card.querySelector(".qty-val");
+          const incBtn = card.querySelector('[data-inc="' + key.id + '"]');
+          if (valEl) valEl.textContent = String(afterQty);
+          if (incBtn) incBtn.disabled = afterQty >= item.stock;
+        }
+        updateCartDock();
+
+        if (afterQty === beforeQty || afterQty >= item.stock) {
+          return false;
+        }
+        return true;
+      });
     }
 
     if (searchInput) {

@@ -1096,11 +1096,20 @@ input[type="button"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, color 140ms ease, transform 110ms var(--ease-out);
 }
 
-.qty-btn:hover {
+.qty-btn:hover,
+.qty-btn.is-holding {
   background: var(--jg-ink);
   color: var(--jg-paper);
+}
+
+.qty-btn.is-holding {
+  transform: scale(0.94);
 }
 
 .qty-val {
@@ -1360,11 +1369,20 @@ body.has-cart-dock {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 110ms var(--ease-out);
 }
 
-.picker-step-btn:hover {
+.picker-step-btn:hover,
+.picker-step-btn.is-holding {
   background: var(--jg-accent);
   border-color: var(--jg-accent);
+}
+
+.picker-step-btn.is-holding {
+  transform: scale(0.93);
 }
 
 .picker-qty-badge {

@@ -305,6 +305,8 @@
           return (
             '<div class="picker-tile ' +
             (isSelected ? "is-selected" : "") +
+            '" data-picker-tile="' +
+            item.id +
             '">' +
             '<button type="button" class="picker-main-btn" data-toggle-item="' +
             item.id +
@@ -360,30 +362,58 @@
           }
         });
       });
+    }
 
-      pickerGrid.querySelectorAll("[data-step-inc]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          const id = btn.getAttribute("data-step-inc");
-          const item = window.JejakStore.getItemById(id);
-          window.JejakStore.addItem(id, 1);
-          if (item) showDelta(item.pricePerDay, true);
-          renderAll(true);
-        });
-      });
+    function syncPickerTileInPlace(itemId, state) {
+      const item = window.JejakStore.getItemById(itemId);
+      const tile = pickerGrid.querySelector('[data-picker-tile="' + itemId + '"]');
+      if (!item || !tile) return;
+      const qty = state.items[itemId] || 0;
+      tile.classList.toggle("is-selected", qty > 0);
+      const toggleBtn = tile.querySelector("[data-toggle-item]");
+      const decBtn = tile.querySelector("[data-step-dec]");
+      const incBtn = tile.querySelector("[data-step-inc]");
+      const badge = tile.querySelector(".picker-qty-badge");
+      if (toggleBtn) toggleBtn.setAttribute("aria-pressed", qty > 0 ? "true" : "false");
+      if (decBtn) decBtn.disabled = qty === 0;
+      if (incBtn) incBtn.disabled = qty >= item.stock;
+      if (badge) badge.textContent = String(qty);
+    }
 
-      pickerGrid.querySelectorAll("[data-step-dec]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          const id = btn.getAttribute("data-step-dec");
-          const item = window.JejakStore.getItemById(id);
-          const curQty = window.JejakStore.loadState().items[id] || 0;
-          if (item) showDelta(item.pricePerDay, false);
-          if (curQty <= 1) {
-            removeItemWithExit(id);
-          } else {
-            window.JejakStore.addItem(id, -1);
-            renderAll(true);
+    // Press-and-hold auto-repeat untuk tombol - / + di Meja Perakit Gear
+    if (window.JejakMotion && window.JejakMotion.bindHoldRepeat) {
+      window.JejakMotion.bindHoldRepeat(pickerGrid, "[data-step-inc], [data-step-dec]", function (key, isRepeat) {
+        const item = window.JejakStore.getItemById(key.id);
+        if (!item) return false;
+        const curQty = window.JejakStore.loadState().items[key.id] || 0;
+
+        if (key.action === "inc") {
+          if (curQty >= item.stock) return false;
+          const nextState = window.JejakStore.addItem(key.id, 1);
+          showDelta(item.pricePerDay, true);
+          syncPickerTileInPlace(key.id, nextState);
+          const delivery = deliverySelect ? deliverySelect.value : "";
+          const summary = window.JejakStore.computeSummary(nextState, delivery);
+          renderPresets(nextState);
+          renderCampTray(summary, !isRepeat);
+          renderCheckoutSummary(summary, !isRepeat);
+          return (nextState.items[key.id] || 0) < item.stock;
+        } else {
+          if (curQty <= 0) return false;
+          showDelta(item.pricePerDay, false);
+          if (curQty === 1 && !isRepeat) {
+            removeItemWithExit(key.id);
+            return false;
           }
-        });
+          const nextState = window.JejakStore.addItem(key.id, -1);
+          syncPickerTileInPlace(key.id, nextState);
+          const delivery = deliverySelect ? deliverySelect.value : "";
+          const summary = window.JejakStore.computeSummary(nextState, delivery);
+          renderPresets(nextState);
+          renderCampTray(summary, false);
+          renderCheckoutSummary(summary, false);
+          return (nextState.items[key.id] || 0) > 0;
+        }
       });
     }
 
@@ -497,20 +527,31 @@
       renderCheckoutSummary(summary, Boolean(animate));
     }
 
-    if (daysDecBtn) {
-      daysDecBtn.addEventListener("click", function () {
+    const durationWrap = daysDecBtn ? daysDecBtn.parentElement : null;
+    if (durationWrap && window.JejakMotion && window.JejakMotion.bindHoldRepeat) {
+      window.JejakMotion.bindHoldRepeat(durationWrap, "#durationDecBtn, #durationIncBtn", function (key, isRepeat) {
         const state = window.JejakStore.loadState();
-        window.JejakStore.setDays(state.days - 1);
-        renderAll(true);
+        const nextDays = key.id === "durationIncBtn" ? state.days + 1 : state.days - 1;
+        if (nextDays < 1 || nextDays > 7) return false;
+        window.JejakStore.setDays(nextDays);
+        renderAll(!isRepeat);
+        return nextDays > 1 && nextDays < 7;
       });
-    }
-
-    if (daysIncBtn) {
-      daysIncBtn.addEventListener("click", function () {
-        const state = window.JejakStore.loadState();
-        window.JejakStore.setDays(state.days + 1);
-        renderAll(true);
-      });
+    } else {
+      if (daysDecBtn) {
+        daysDecBtn.addEventListener("click", function () {
+          const state = window.JejakStore.loadState();
+          window.JejakStore.setDays(state.days - 1);
+          renderAll(true);
+        });
+      }
+      if (daysIncBtn) {
+        daysIncBtn.addEventListener("click", function () {
+          const state = window.JejakStore.loadState();
+          window.JejakStore.setDays(state.days + 1);
+          renderAll(true);
+        });
+      }
     }
 
     if (pickupDateInput) {

@@ -590,6 +590,143 @@
     });
   }
 
+  /**
+   * Press-and-Hold Auto-Repeat untuk tombol stepper (- / +)
+   * Bekerja di mouse & sentuh tanpa konflik dengan klik biasa atau keyboard (Enter/Space).
+   * - Jeda awal 360ms agar tap cepat tidak dobel
+   * - Auto-repeat 120ms lalu mempercepat ke 75ms jika ditahan lebih lama
+   * - Aman saat DOM/tombol di-update, otomatis berhenti di batas min/max atau pointerup
+   */
+  function bindHoldRepeat(rootEl, buttonSelector, stepFn) {
+    if (!rootEl) return;
+
+    let holdDelayTimer = null;
+    let holdTickTimer = null;
+    let activeBtn = null;
+    let activeKey = null;
+    let pointerDownId = null;
+    let suppressNextClick = false;
+    let tickCount = 0;
+
+    function stopHold() {
+      if (holdDelayTimer) {
+        clearTimeout(holdDelayTimer);
+        holdDelayTimer = null;
+      }
+      if (holdTickTimer) {
+        clearTimeout(holdTickTimer);
+        holdTickTimer = null;
+      }
+      if (activeBtn) {
+        activeBtn.classList.remove("is-holding");
+        activeBtn = null;
+      }
+      activeKey = null;
+      pointerDownId = null;
+      tickCount = 0;
+    }
+
+    function scheduleTick() {
+      const interval = tickCount >= 4 ? 75 : 120;
+      holdTickTimer = setTimeout(function () {
+        if (!activeKey) return;
+        tickCount++;
+        const keepGoing = stepFn(activeKey, true);
+        if (keepGoing === false) {
+          stopHold();
+          return;
+        }
+        scheduleTick();
+      }, interval);
+    }
+
+    rootEl.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      const btn = e.target && e.target.closest ? e.target.closest(buttonSelector) : null;
+      if (!btn || btn.disabled) return;
+
+      stopHold();
+      const key = {
+        action: btn.getAttribute("data-inc")
+          ? "inc"
+          : btn.getAttribute("data-dec")
+          ? "dec"
+          : btn.getAttribute("data-step-inc")
+          ? "inc"
+          : btn.getAttribute("data-step-dec")
+          ? "dec"
+          : btn.id,
+        id:
+          btn.getAttribute("data-inc") ||
+          btn.getAttribute("data-dec") ||
+          btn.getAttribute("data-step-inc") ||
+          btn.getAttribute("data-step-dec") ||
+          btn.id
+      };
+
+      activeBtn = btn;
+      activeKey = key;
+      pointerDownId = e.pointerId;
+      suppressNextClick = true;
+      btn.classList.add("is-holding");
+
+      const keepGoing = stepFn(key, false);
+      if (keepGoing === false) {
+        stopHold();
+        return;
+      }
+
+      holdDelayTimer = setTimeout(function () {
+        if (!activeKey) return;
+        scheduleTick();
+      }, 360);
+    });
+
+    rootEl.addEventListener("contextmenu", function (e) {
+      const btn = e.target && e.target.closest ? e.target.closest(buttonSelector) : null;
+      if (btn) e.preventDefault();
+    });
+
+    rootEl.addEventListener("click", function (e) {
+      const btn = e.target && e.target.closest ? e.target.closest(buttonSelector) : null;
+      if (!btn || btn.disabled) return;
+      // Jika sudah ditangani pointerdown, abaikan click pasangannya;
+      // jika dipicu keyboard (Enter/Space, e.detail === 0), tetap jalankan normal!
+      if (suppressNextClick && e.detail !== 0) {
+        suppressNextClick = false;
+        e.preventDefault();
+        return;
+      }
+      suppressNextClick = false;
+      const key = {
+        action: btn.getAttribute("data-inc")
+          ? "inc"
+          : btn.getAttribute("data-dec")
+          ? "dec"
+          : btn.getAttribute("data-step-inc")
+          ? "inc"
+          : btn.getAttribute("data-step-dec")
+          ? "dec"
+          : btn.id,
+        id:
+          btn.getAttribute("data-inc") ||
+          btn.getAttribute("data-dec") ||
+          btn.getAttribute("data-step-inc") ||
+          btn.getAttribute("data-step-dec") ||
+          btn.id
+      };
+      stepFn(key, false);
+    });
+
+    window.addEventListener("pointerup", function (e) {
+      if (pointerDownId !== null && e.pointerId === pointerDownId) {
+        stopHold();
+      }
+    });
+    window.addEventListener("pointercancel", stopHold);
+    window.addEventListener("blur", stopHold);
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initReducedMotionToggle();
     requestAnimationFrame(initScrollReveal);
@@ -610,6 +747,7 @@
     animateExit: animateExit,
     openSharedModal: openSharedModal,
     closeSharedModal: closeSharedModal,
-    syncSlidingIndicator: syncSlidingIndicator
+    syncSlidingIndicator: syncSlidingIndicator,
+    bindHoldRepeat: bindHoldRepeat
   };
 })();

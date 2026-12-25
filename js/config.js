@@ -17,7 +17,7 @@ window.JEJAKGEAR_CONFIG = {
   // Tempel URL Web App Google Apps Script (/exec) di sini.
   // Jika masih kosong (""), sistem berjalan dalam Mode Simulasi Lokal (localStorage)
   // agar seluruh alur tetap dapat diuji sebelum Spreadsheet dihubungkan.
-  APPS_SCRIPT_URL: "",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxXno8SuebN3QyKh-G0QsNklN2HNWmkFZkr71TPkP1wpqC7uaQvOlyokFvq-hRadUy5/exec",
   DELIVERY_FEE: 15000,
   MULTI_DAY_DISCOUNT_MIN_DAYS: 3,
   MULTI_DAY_DISCOUNT_RATE: 0.1

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JejakGear | Sewa Alat Camping &amp; Pendakian Yogyakarta</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <meta name="description" content="Sistem informasi penyewaan peralatan camping dan pendakian Yogyakarta dengan perakit paket otomatis dan pencatatan Google Sheets.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/motion.js" defer></script>
+  <script src="js/store.js" defer></script>
+  <script src="js/showcase.js" defer></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Loncat ke konten utama</a>
+
+  <header class="site-navbar navbar navbar-expand-lg">
+    <div class="container">
+      <a class="brand-mark" href="index.html">
+        <svg class="brand-logo-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="32" height="32" rx="4" stroke="#F07A48" stroke-width="2.2"/>
+          <path d="M7 26L15.5 11L21 20.5L24 15.5L29 26H7Z" fill="#F6F4EE"/>
+          <path d="M15.5 17.5L19.5 26H11.5L15.5 17.5Z" fill="#141916"/>
+        </svg>
+        <span>JejakGear</span>
+      </a>
+
+      <div class="d-flex align-items-center gap-2 d-lg-none">
+        <a class="nav-cart-btn" href="booking.html" aria-label="Buka keranjang perakit paket">
+          <span>Paket</span>
+          <span class="nav-cart-count tabular-nums" data-nav-cart-count>0</span>
+        </a>
+        <button
+          class="nav-toggle-btn"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#mainNavCollapse"
+          aria-controls="mainNavCollapse"
+          aria-expanded="false"
+          aria-label="Buka menu navigasi"
+        >
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M3 5H17M3 10H17M3 15H17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span>Menu</span>
+        </button>
+      </div>
+
+      <nav class="collapse navbar-collapse" id="mainNavCollapse" aria-label="Navigasi utama">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+          <li class="nav-item">
+            <a class="nav-link active" aria-current="page" href="index.html">Beranda</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="katalog.html">Katalog Alat</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="booking.html">Rakit &amp; Booking</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="panduan.html">Panduan Sewa</a>
+          </li>
+          <li class="nav-item ms-lg-3 d-none d-lg-block">
+            <a class="nav-cart-btn" href="booking.html">
+              <span>Perakit Paket</span>
+              <span class="nav-cart-count tabular-nums" data-nav-cart-count>0</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <!-- SECTION 1: HERO EDITORIAL SHOWCASE (Terinspirasi Referensi Video 2) -->
+    <section class="hero-stage" id="heroStage" tabindex="0" aria-label="Etalase perlengkapan camping unggulan">
+      <div class="container">
+        <div class="hero-top-meta">
+          <span>Penyewaan Peralatan Outdoor Yogyakarta</span>
+          <span id="heroWeightMeta" class="tabular-nums">Berat 3.2 kg · Stok 8 unit</span>
+        </div>
+
+        <div class="hero-showcase-arena">
+          <div class="hero-giant-word" aria-hidden="true">
+            <span id="heroGiantWord">TENDA</span>
+          </div>
+
+          <div class="hero-gear-cluster">
+            <button type="button" class="hero-side-preview" id="heroPrevPreview" aria-label="Lihat gear sebelumnya">
+              <img id="heroPrevPreviewImg" src="assets/img/headlamp.png" width="160" height="160" alt="">
+              <span class="hero-side-label" id="heroPrevPreviewLabel">Headlamp</span>
+            </button>
+
+            <figure class="hero-main-figure">
+              <img
+                id="heroMainImg"
+                class="hero-main-img"
+                src="assets/img/tenda-dome.png"
+                width="410"
+                height="410"
+                fetchpriority="high"
+                alt="Tenda Dome 4P, kapasitas 4 orang, double layer PU 3000mm, frame alloy"
+              >
+            </figure>
+
+            <button type="button" class="hero-side-preview" id="heroNextPreview" aria-label="Lihat gear berikutnya">
+              <img id="heroNextPreviewImg" src="assets/img/carrier-60l.png" width="160" height="160" alt="">
+              <span class="hero-side-label" id="heroNextPreviewLabel">Carrier 60L</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-bottom-bar">
+          <div>
+            <div class="hero-slide-counter tabular-nums" id="heroCounter">01 <small>/ 05</small></div>
+            <h1 class="hero-item-title" id="heroItemTitle">Tenda Dome 4P</h1>
+            <p class="hero-item-spec" id="heroItemSpec">Kapasitas 4 orang, double layer PU 3000mm, frame alloy</p>
+            <p class="small mb-0 mt-1" id="heroItemNote" style="color:rgba(246,244,238,0.78);">Cocok untuk pendakian Merbabu, Prau, dan camp ceria grup.</p>
+          </div>
+
+          <div class="hero-price-block">
+            <span class="hero-price-unit">Tarif sewa per 24 jam</span>
+            <strong class="hero-price-value tabular-nums" id="heroPriceVal">Rp 35.000</strong>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+              <a class="btn-jg-primary" id="heroBuildCta" href="booking.html?add=tenda-dome">Rakit Tenda 4P</a>
+              <a class="btn-jg-outline-light" href="katalog.html">Lihat Semua Alat</a>
+            </div>
+          </div>
+
+          <div>
+            <div class="hero-controls">
+              <button type="button" class="hero-arrow-btn" id="heroPrevBtn" aria-label="Gear sebelumnya">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M12.5 4.5L7 10L12.5 15.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <button type="button" class="hero-arrow-btn" id="heroNextBtn" aria-label="Gear berikutnya">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M7.5 4.5L13 10L7.5 15.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-dot-nav" id="heroDotNav" role="group" aria-label="Pilih perlengkapan unggulan"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: STANDAR PERAWATAN & PROSES (Asymmetric Editorial Split) -->
+    <section class="editorial-section">
+      <div class="container">
+        <div class="row g-4 g-lg-5 align-items-center">
+          <div class="col-lg-7">
+            <span class="section-index">01 · Standar Operasional</span>
+            <h2 class="editorial-headline">Cek Fisik Dulu, Baru Berangkat</h2>
+            <p class="mb-0" style="color:#3E4A43;max-width:58ch;">
+              Setiap perlengkapan yang kembali dari pendakian kami periksa ulang sebelum masuk rak sewa berikutnya. Kamu juga dapat merakit daftar sewa langsung di web untuk melihat total biaya dan estimasi beban tanpa menghitung manual di chat.
+            </p>
+
+            <div class="editorial-standards" data-reveal-group>
+              <div class="standard-row" data-reveal-item>
+                <span class="standard-num">01</span>
+                <div>
+                  <h3>Pengecekan frame, resleting, dan kelengkapan pasak</h3>
+                  <p>Tenda dan carrier diperiksa bersama penyewa saat serah terima di basecamp agar tidak ada komponen yang tertinggal.</p>
+                </div>
+              </div>
+              <div class="standard-row" data-reveal-item>
+                <span class="standard-num">02</span>
+                <div>
+                  <h3>Sleeping bag dicuci dan dijemur penuh tiap selesai pakai</h3>
+                  <p>Kantung tidur serta matras dibersihkan sebelum masuk stok siap sewa untuk menjaga kebersihan saat bermalam di gunung.</p>
+                </div>
+              </div>
+              <div class="standard-row" data-reveal-item>
+                <span class="standard-num">03</span>
+                <div>
+                  <h3>Kalkulasi biaya otomatis beserta diskon durasi</h3>
+                  <p>Perakit paket langsung mengalikan tarif harian, jumlah unit, dan durasi hari. Sewa minimal 3 hari otomatis mendapat potongan 10%.</p>
+                </div>
+              </div>
+              <div class="standard-row" data-reveal-item>
+                <span class="standard-num">04</span>
+                <div>
+                  <h3>Pencatatan pesanan terstruktur di Google Sheets</h3>
+                  <p>Setiap formulir booking yang dikirim langsung menghasilkan kode booking dan terekam rapi bagi pengelola untuk menyiapkan stok.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-5">
+            <div class="editorial-visual-frame">
+              <span class="section-index" style="color:#F07A48;">Fokus Pemeriksaan · Carrier 60L</span>
+              <img src="assets/img/carrier-60l.png" width="340" height="340" loading="lazy" alt="Carrier 60L Torso dengan sabuk pinggang dan rangka punggung">
+              <dl class="editorial-spec-list">
+                <div>
+                  <dt>Hitungan 1 Hari</dt>
+                  <dd>24 Jam Penuh</dd>
+                </div>
+                <div>
+                  <dt>Diskon Durasi</dt>
+                  <dd>10% (Mulai 3 Hari)</dd>
+                </div>
+                <div>
+                  <dt>Jaminan Fisik</dt>
+                  <dd>KTP / KTM / SIM Asli</dd>
+                </div>
+                <div>
+                  <dt>Pengambilan</dt>
+                  <dd>Basecamp / Antar Jogja</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: ENAM PERLENGKAPAN, SATU PENDAKIAN (Adaptasi Video 2 Finale) -->
+    <section class="camp-converge-section surface-dark">
+      <div class="container">
+        <div class="row align-items-end g-3">
+          <div class="col-lg-8">
+            <span class="section-index">02 · Perlengkapan Inti</span>
+            <h2 class="editorial-headline text-white mb-2">Enam Perlengkapan, Satu Pendakian</h2>
+            <p class="mb-0" style="color:#C2C9C3;max-width:56ch;">
+              Pilih perlengkapan satuan sesuai yang belum kamu punya di rumah. Klik salah satu item di bawah untuk langsung memasukkannya ke Perakit Paket.
+            </p>
+          </div>
+          <div class="col-lg-4 text-lg-end">
+            <a class="btn-jg-outline-light" href="katalog.html">Buka Katalog Lengkap (8 Alat)</a>
+          </div>
+        </div>
+
+        <div class="camp-wheel-grid" id="sixGearGrid" data-reveal-group></div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: PAKET SIAP NAIK (2-Column Asymmetric, BUKAN 3 Kolom Generik) -->
+    <section class="kits-section">
+      <div class="container">
+        <div class="row align-items-end g-3 mb-4">
+          <div class="col-lg-8">
+            <span class="section-index">03 · Paket Rekomendasi</span>
+            <h2 class="editorial-headline mb-2">Bingung Mulai Dari Mana? Muat Paket Siap Naik</h2>
+            <p class="mb-0" style="color:#3E4A43;max-width:58ch;">
+              Dua kombinasi perlengkapan paling sering dibutuhkan pendaki pemula dan rombongan. Setelah dimuat ke Perakit Paket, kamu tetap bebas menambah atau mengurangi item apa pun.
+            </p>
+          </div>
+          <div class="col-lg-4 text-lg-end">
+            <a class="btn-jg-primary" href="booking.html">Buka Perakit Dari Kosong</a>
+          </div>
+        </div>
+
+        <div class="row g-4" id="homeKitsContainer" data-reveal-group></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="row g-4 align-items-start justify-content-between">
+        <div class="col-lg-5">
+          <a class="brand-mark mb-2" href="index.html">
+            <svg class="brand-logo-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="32" height="32" rx="4" stroke="#F07A48" stroke-width="2.2"/>
+              <path d="M7 26L15.5 11L21 20.5L24 15.5L29 26H7Z" fill="#F6F4EE"/>
+              <path d="M15.5 17.5L19.5 26H11.5L15.5 17.5Z" fill="#141916"/>
+            </svg>
+            <span>JejakGear</span>
+          </a>
+          <p class="small mb-2" data-config-address>[Alamat Basecamp Yogyakarta - Lengkapi bersama tim]</p>
+          <p class="small mb-0">Jam operasional: <span data-config-hours>Setiap hari, 08.00 - 21.00 WIB</span></p>
+        </div>
+
+        <div class="col-lg-6 text-lg-end">
+          <ul class="footer-nav-list justify-content-lg-end mb-3">
+            <li><a href="index.html">Beranda</a></li>
+            <li><a href="katalog.html">Katalog Alat</a></li>
+            <li><a href="booking.html">Rakit &amp; Booking</a></li>
+            <li><a href="panduan.html">Panduan Sewa</a></li>
+          </ul>
+          <p class="small mb-2">
+            Proyek Responsi 2 Praktikum SIM Kelas A (2026) · Kelompok 4: Rahmat Hidayat &amp; Muhammad Rizqi
+          </p>
+          <button type="button" class="motion-toggle-btn" data-motion-toggle aria-pressed="false">Gerakan: Penuh</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

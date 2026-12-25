@@ -1,0 +1,366 @@
+/**
+ * Halaman 1 (index.html) - Editorial Gear Showcase & Preset Kits
+ * Menggunakan 01 Shared Element continuity (klik gear samping -> meluncur ke tengah),
+ * 02 Spring physics, 04 Scroll Stagger, dan 06 Rolling Numbers pada tarif.
+ */
+(function () {
+  function initShowcase() {
+    const heroStage = document.getElementById("heroStage");
+    if (!heroStage || !window.JejakStore) return;
+
+    const featured = window.JejakStore.getCatalog().slice(0, 5);
+    if (featured.length === 0) return;
+
+    let currentIndex = 0;
+    let activeAnimations = [];
+
+    const giantWordEl = document.getElementById("heroGiantWord");
+    const mainImgEl = document.getElementById("heroMainImg");
+    const prevPreviewBtn = document.getElementById("heroPrevPreview");
+    const nextPreviewBtn = document.getElementById("heroNextPreview");
+    const prevPreviewImg = document.getElementById("heroPrevPreviewImg");
+    const nextPreviewImg = document.getElementById("heroNextPreviewImg");
+    const prevPreviewLabel = document.getElementById("heroPrevPreviewLabel");
+    const nextPreviewLabel = document.getElementById("heroNextPreviewLabel");
+
+    const counterEl = document.getElementById("heroCounter");
+    const titleEl = document.getElementById("heroItemTitle");
+    const specEl = document.getElementById("heroItemSpec");
+    const noteEl = document.getElementById("heroItemNote");
+    const priceEl = document.getElementById("heroPriceVal");
+    const weightEl = document.getElementById("heroWeightMeta");
+    const ctaLinkEl = document.getElementById("heroBuildCta");
+    const prevBtn = document.getElementById("heroPrevBtn");
+    const nextBtn = document.getElementById("heroNextBtn");
+    const dotsWrap = document.getElementById("heroDotNav");
+
+    function stopInFlight() {
+      activeAnimations.forEach(function (anim) {
+        if (anim && typeof anim.cancel === "function") anim.cancel();
+      });
+      activeAnimations = [];
+    }
+
+    function renderDots() {
+      if (!dotsWrap) return;
+      dotsWrap.innerHTML = "";
+      featured.forEach(function (item, idx) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hero-dot-btn";
+        btn.setAttribute("aria-pressed", idx === currentIndex ? "true" : "false");
+        btn.textContent = item.code + " " + item.shortName;
+        btn.addEventListener("click", function () {
+          if (idx === currentIndex) return;
+          const dir = idx > currentIndex ? 1 : -1;
+          goTo(idx, dir, null);
+        });
+        dotsWrap.appendChild(btn);
+      });
+    }
+
+    function updateDotState() {
+      if (!dotsWrap) return;
+      const btns = dotsWrap.querySelectorAll(".hero-dot-btn");
+      btns.forEach(function (btn, idx) {
+        btn.setAttribute("aria-pressed", idx === currentIndex ? "true" : "false");
+      });
+    }
+
+    function goTo(index, direction, originImgEl) {
+      let originDelta = null;
+      if (originImgEl && mainImgEl) {
+        const sRect = originImgEl.getBoundingClientRect();
+        const tRect = mainImgEl.getBoundingClientRect();
+        if (sRect.width > 0 && tRect.width > 0) {
+          originDelta = {
+            x: sRect.left + sRect.width / 2 - (tRect.left + tRect.width / 2),
+            y: sRect.top + sRect.height / 2 - (tRect.top + tRect.height / 2),
+            scale: Math.max(0.45, Math.min(0.85, sRect.width / tRect.width))
+          };
+        }
+      }
+
+      currentIndex = (index + featured.length) % featured.length;
+      const item = featured[currentIndex];
+      const prevItem = featured[(currentIndex - 1 + featured.length) % featured.length];
+      const nextItem = featured[(currentIndex + 1) % featured.length];
+
+      stopInFlight();
+
+      heroStage.style.backgroundColor = item.heroBg;
+
+      if (giantWordEl) giantWordEl.textContent = item.displayWord;
+      if (mainImgEl) {
+        mainImgEl.src = item.image;
+        mainImgEl.alt = item.name + ", " + item.specLine;
+      }
+
+      if (prevPreviewImg) {
+        prevPreviewImg.src = prevItem.image;
+        prevPreviewImg.alt = "";
+      }
+      if (prevPreviewLabel) prevPreviewLabel.textContent = prevItem.shortName;
+      if (prevPreviewBtn) {
+        prevPreviewBtn.setAttribute("aria-label", "Lihat gear sebelumnya: " + prevItem.name);
+      }
+
+      if (nextPreviewImg) {
+        nextPreviewImg.src = nextItem.image;
+        nextPreviewImg.alt = "";
+      }
+      if (nextPreviewLabel) nextPreviewLabel.textContent = nextItem.shortName;
+      if (nextPreviewBtn) {
+        nextPreviewBtn.setAttribute("aria-label", "Lihat gear berikutnya: " + nextItem.name);
+      }
+
+      if (counterEl) {
+        counterEl.innerHTML =
+          item.code + " <small>/ 0" + featured.length + "</small>";
+      }
+      if (titleEl) titleEl.textContent = item.name;
+      if (specEl) specEl.textContent = item.specLine;
+      if (noteEl) noteEl.textContent = item.heroNote;
+
+      // 06 / Rolling Numbers pada tarif sewa
+      if (priceEl) {
+        if (window.JejakMotion && direction !== 0) {
+          window.JejakMotion.rollNumber(
+            priceEl,
+            item.pricePerDay,
+            function (v) {
+              return window.JejakStore.formatRupiah(Math.round(v / 500) * 500);
+            },
+            260
+          );
+        } else {
+          priceEl.setAttribute("data-num-val", String(item.pricePerDay));
+          priceEl.textContent = window.JejakStore.formatRupiah(item.pricePerDay);
+        }
+      }
+
+      if (weightEl) {
+        weightEl.textContent = "Berat " + item.weightKg + " kg · Stok " + item.stock + " unit";
+      }
+      if (ctaLinkEl) {
+        ctaLinkEl.href = "booking.html?add=" + encodeURIComponent(item.id);
+        ctaLinkEl.textContent = "Rakit " + item.shortName;
+      }
+
+      updateDotState();
+
+      if (direction === 0) return;
+
+      const reduced = window.JejakMotion && window.JejakMotion.isReducedMotion();
+
+      // 02 / Spring physics (atau 01 Shared Element dari preview kiri/kanan) pada gambar utama
+      if (mainImgEl && window.JejakMotion) {
+        const fromSpring = originDelta
+          ? { x: originDelta.x, y: originDelta.y, scale: originDelta.scale, rotate: direction * 2, opacity: 0.65 }
+          : { x: direction > 0 ? 58 : -58, y: 0, scale: 0.9, rotate: direction * 3.5, opacity: 0.28 };
+
+        activeAnimations.push(
+          window.JejakMotion.springAnimate(
+            mainImgEl,
+            fromSpring,
+            { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 },
+            { stiffness: 270, damping: 23, mass: 1 }
+          )
+        );
+      }
+
+      // Display word belakang & detail teks pendukung
+      if (giantWordEl && giantWordEl.animate) {
+        const wordShiftX = direction > 0 ? 28 : -28;
+        activeAnimations.push(
+          giantWordEl.animate(
+            reduced
+              ? [{ opacity: 0.3 }, { opacity: 1 }]
+              : [
+                  { opacity: 0.2, translate: wordShiftX + "px 0" },
+                  { opacity: 1, translate: "0 0" }
+                ],
+            { duration: reduced ? 160 : 380, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "both" }
+          )
+        );
+      }
+
+      if (titleEl && titleEl.animate) {
+        activeAnimations.push(
+          titleEl.animate(
+            reduced
+              ? [{ opacity: 0.4 }, { opacity: 1 }]
+              : [
+                  { opacity: 0.35, transform: "translateY(8px)" },
+                  { opacity: 1, transform: "translateY(0)" }
+                ],
+            { duration: reduced ? 140 : 250, delay: reduced ? 0 : 40, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "both" }
+          )
+        );
+      }
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", function () {
+        goTo(currentIndex - 1, -1, null);
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", function () {
+        goTo(currentIndex + 1, 1, null);
+      });
+    }
+    if (prevPreviewBtn) {
+      prevPreviewBtn.addEventListener("click", function () {
+        goTo(currentIndex - 1, -1, prevPreviewImg);
+      });
+    }
+    if (nextPreviewBtn) {
+      nextPreviewBtn.addEventListener("click", function () {
+        goTo(currentIndex + 1, 1, nextPreviewImg);
+      });
+    }
+
+    heroStage.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        goTo(currentIndex - 1, -1, null);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        goTo(currentIndex + 1, 1, null);
+      }
+    });
+
+    renderDots();
+    goTo(0, 0, null);
+  }
+
+  function initSixGearGrid() {
+    const grid = document.getElementById("sixGearGrid");
+    if (!grid || !window.JejakStore) return;
+    const sixItems = window.JejakStore.getCatalog().slice(0, 6);
+    grid.innerHTML = sixItems
+      .map(function (item) {
+        return (
+          '<a class="camp-wheel-tile" data-reveal-item href="booking.html?add=' +
+          encodeURIComponent(item.id) +
+          '">' +
+          '<div class="camp-wheel-meta">' +
+          '<span class="camp-wheel-code">' + item.code + "</span>" +
+          '<span class="camp-wheel-price tabular-nums">' +
+          window.JejakStore.formatRupiah(item.pricePerDay) +
+          "/hari</span>" +
+          "</div>" +
+          '<img src="' +
+          item.image +
+          '" width="160" height="140" loading="lazy" alt="' +
+          item.name +
+          '">' +
+          '<div>' +
+          '<h3 class="camp-wheel-name">' + item.shortName + "</h3>" +
+          '<p class="mb-0 small" style="color:#C2C9C3;">' + item.categoryLabel + " · " + item.weightKg + " kg</p>" +
+          "</div>" +
+          "</a>"
+        );
+      })
+      .join("");
+  }
+
+  function initHomePresetKits() {
+    const container = document.getElementById("homeKitsContainer");
+    if (!container || !window.JejakStore) return;
+
+    const presets = window.JejakStore.getPresets().filter(function (p) {
+      return p.id === "solo" || p.id === "grup";
+    });
+
+    container.innerHTML = presets
+      .map(function (preset, idx) {
+        const isFeatured = idx === 1;
+        let totalDaily = 0;
+        let totalWeight = 0;
+        const rows = Object.keys(preset.items)
+          .map(function (id) {
+            const gear = window.JejakStore.getItemById(id);
+            const qty = preset.items[id];
+            if (!gear) return "";
+            totalDaily += gear.pricePerDay * qty;
+            totalWeight += gear.weightKg * qty;
+            return (
+              "<li><span>" +
+              qty +
+              "x " +
+              gear.name +
+              '</span><span class="tabular-nums">' +
+              window.JejakStore.formatRupiah(gear.pricePerDay * qty) +
+              "</span></li>"
+            );
+          })
+          .join("");
+
+        const twoDayTotal = totalDaily * (preset.days || 2);
+
+        return (
+          '<div class="col-lg-6" data-reveal-item>' +
+          '<article class="kit-panel ' +
+          (isFeatured ? "kit-panel-featured" : "") +
+          '">' +
+          "<div>" +
+          '<span class="section-index" style="' +
+          (isFeatured ? "color:#F07A48;" : "") +
+          '">Paket 0' +
+          (idx + 1) +
+          " · Estimasi " +
+          totalWeight.toFixed(2) +
+          " kg</span>" +
+          '<h3 class="kit-title">' +
+          preset.name +
+          "</h3>" +
+          '<p class="kit-subtitle">' +
+          preset.subtitle +
+          "</p>" +
+          '<ul class="kit-item-list">' +
+          rows +
+          "</ul>" +
+          "</div>" +
+          "<div>" +
+          '<div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">' +
+          '<div><span class="small d-block" style="' +
+          (isFeatured ? "color:#D5DCD6;" : "color:#3E4A43;") +
+          '">Tarif 2 Hari 1 Malam</span>' +
+          '<strong class="font-display tabular-nums" style="font-size:2rem;line-height:1;">' +
+          window.JejakStore.formatRupiah(twoDayTotal) +
+          "</strong></div>" +
+          '<span class="small tabular-nums" style="' +
+          (isFeatured ? "color:#D5DCD6;" : "color:#3E4A43;") +
+          '">(' +
+          window.JejakStore.formatRupiah(totalDaily) +
+          "/hari)</span>" +
+          "</div>" +
+          '<button type="button" class="' +
+          (isFeatured ? "btn-jg-primary w-100" : "btn-jg-outline-dark w-100") +
+          '" data-load-preset="' +
+          preset.id +
+          '">Muat ke Perakit Gear</button>' +
+          "</div>" +
+          "</article>" +
+          "</div>"
+        );
+      })
+      .join("");
+
+    container.querySelectorAll("[data-load-preset]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const presetId = btn.getAttribute("data-load-preset");
+        window.JejakStore.applyPreset(presetId);
+        window.location.href = "booking.html?preset=" + encodeURIComponent(presetId);
+      });
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    initShowcase();
+    initSixGearGrid();
+    initHomePresetKits();
+  });
+})();

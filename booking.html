@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Perakit Paket &amp; Booking Sewa | JejakGear Yogyakarta</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <meta name="description" content="Rakit kombinasi alat camping interaktif, cek bobot dan kesiapan pendakian, hitung total biaya otomatis, lalu kirim booking ke Google Sheets.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/motion.js" defer></script>
+  <script src="js/store.js" defer></script>
+  <script src="js/booking.js" defer></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Loncat ke konten utama</a>
+
+  <header class="site-navbar navbar navbar-expand-lg">
+    <div class="container">
+      <a class="brand-mark" href="index.html">
+        <svg class="brand-logo-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="32" height="32" rx="4" stroke="#F07A48" stroke-width="2.2"/>
+          <path d="M7 26L15.5 11L21 20.5L24 15.5L29 26H7Z" fill="#F6F4EE"/>
+          <path d="M15.5 17.5L19.5 26H11.5L15.5 17.5Z" fill="#141916"/>
+        </svg>
+        <span>JejakGear</span>
+      </a>
+
+      <div class="d-flex align-items-center gap-2 d-lg-none">
+        <a class="nav-cart-btn" href="#checkoutSection" aria-label="Lompat ke formulir pemesanan">
+          <span>Paket</span>
+          <span class="nav-cart-count tabular-nums" data-nav-cart-count>0</span>
+        </a>
+        <button
+          class="nav-toggle-btn"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#mainNavCollapse"
+          aria-controls="mainNavCollapse"
+          aria-expanded="false"
+          aria-label="Buka menu navigasi"
+        >
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M3 5H17M3 10H17M3 15H17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span>Menu</span>
+        </button>
+      </div>
+
+      <nav class="collapse navbar-collapse" id="mainNavCollapse" aria-label="Navigasi utama">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+          <li class="nav-item"><a class="nav-link" href="index.html">Beranda</a></li>
+          <li class="nav-item"><a class="nav-link" href="katalog.html">Katalog Alat</a></li>
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="booking.html">Rakit &amp; Booking</a></li>
+          <li class="nav-item"><a class="nav-link" href="panduan.html">Panduan Sewa</a></li>
+          <li class="nav-item ms-lg-3 d-none d-lg-block">
+            <a class="nav-cart-btn" href="#checkoutSection">
+              <span>Perakit Paket</span>
+              <span class="nav-cart-count tabular-nums" data-nav-cart-count>0</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <section class="page-banner surface-dark">
+      <div class="container">
+        <span class="section-index">Halaman 03 · Perakit Interaktif &amp; Pemesanan</span>
+        <h1>Rakit Paket Camping Sendiri</h1>
+        <p>Klik alat untuk memasukkan atau mengeluarkan dari matras camp, atur durasi hari, cek indikator kesiapan pendakian, lalu kirim data sewa ke Google Sheets.</p>
+      </div>
+    </section>
+
+    <section class="builder-layout">
+      <div class="container">
+        <div class="row g-4 align-items-start">
+          <!-- KOLOM KIRI: INTERACTIVE GEAR BUILDER STAGE (Terinspirasi Referensi Video 1) -->
+          <div class="col-lg-7">
+            <div class="builder-stage surface-dark">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                <div>
+                  <span class="section-index">Langkah 01 · Pilih Alat &amp; Durasi</span>
+                  <h2 class="font-display text-uppercase text-white mb-0" style="font-size:2rem;">Meja Perakit Gear</h2>
+                </div>
+
+                <!-- Durasi Stepper -->
+                <div class="d-flex align-items-center gap-2">
+                  <span class="small fw-semibold" style="color:#D5DCD6;">Durasi:</span>
+                  <div class="d-inline-flex align-items-center gap-2">
+                    <button type="button" class="picker-step-btn" id="durationDecBtn" aria-label="Kurangi durasi sewa">-</button>
+                    <strong class="tabular-nums px-1" id="durationDaysVal" style="min-width:58px;text-align:center;">2 hari</strong>
+                    <button type="button" class="picker-step-btn" id="durationIncBtn" aria-label="Tambah durasi sewa">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <p class="small mb-3" id="durationDiscountHint" style="color:#C2C9C3;">
+                Sewa minimal 3 hari otomatis mendapat diskon 10%.
+              </p>
+
+              <!-- Preset Paket Cepat -->
+              <div class="preset-row" id="builderPresetRow" role="group" aria-label="Pilih preset paket cepat"></div>
+
+              <!-- Visual Camp Tray (Item jatuh ke matras saat diklik) -->
+              <div class="camp-tray" aria-live="polite">
+                <div class="camp-tray-items" id="campTrayItems"></div>
+
+                <div class="readiness-bar">
+                  <div class="pillar-list" aria-label="Indikator kelengkapan dasar pendakian">
+                    <span class="pillar-chip" id="pillarShelter">Shelter</span>
+                    <span class="pillar-chip" id="pillarSleep">Tidur</span>
+                    <span class="pillar-chip" id="pillarCook">Masak</span>
+                    <span class="pillar-chip" id="pillarLight">Penerangan</span>
+                  </div>
+                  <span class="tabular-nums fw-semibold" id="trayWeightReadout" style="color:#D5DCD6;">
+                    0 unit · Estimasi berat 0.00 kg
+                  </span>
+                </div>
+              </div>
+
+              <!-- Grid Pilihan Gear (Seperti Baris Topping di Video 1) -->
+              <h3 class="font-display text-uppercase mb-2" style="font-size:1.25rem;color:#F6F4EE;">Klik Alat Untuk Menambah atau Mengatur Jumlah</h3>
+              <div class="builder-picker-grid" id="builderPickerGrid"></div>
+
+              <!-- Live Price Action Strip (Seperti Bar Oranye di Video 1) -->
+              <div class="builder-live-bar">
+                <div>
+                  <span class="small d-block" style="opacity:0.9;">Estimasi Total Pembayaran</span>
+                  <strong class="font-display tabular-nums" id="builderLiveTotal" style="font-size:2rem;line-height:1;">Rp 0</strong>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="live-delta-toast tabular-nums" id="builderDeltaToast" aria-live="polite"></span>
+                  <a class="btn btn-dark fw-bold px-3 py-2" style="min-height:44px;display:inline-flex;align-items:center;" href="#checkoutSection">Isi Data Penyewa</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KOLOM KANAN: RINCIAN KERANJANG & FORMULIR BOOKING GOOGLE SHEETS -->
+          <div class="col-lg-5" id="checkoutSection">
+            <div class="checkout-panel">
+              <span class="section-index">Langkah 02 · Konfirmasi &amp; Kirim</span>
+              <h2 class="font-display text-uppercase mb-3" style="font-size:2rem;">Rincian &amp; Form Booking</h2>
+
+              <div id="sheetsConnectionNotice" role="status"></div>
+
+              <!-- Empty State Keranjang (R-27) -->
+              <div class="p-3 border rounded-2 text-center mb-3" id="checkoutCartEmpty" style="background:#F6F4EE;">
+                <p class="mb-1 fw-bold">Daftar alat masih kosong</p>
+                <p class="small mb-0" style="color:#3E4A43;">Pilih alat di Meja Perakit sebelah kiri atau klik salah satu paket cepat untuk melihat rincian harga.</p>
+              </div>
+
+              <!-- Daftar Item Terpilih -->
+              <div id="checkoutCartList"></div>
+
+              <!-- Kalkulasi Biaya SIM -->
+              <div class="cost-summary-box">
+                <div class="cost-row">
+                  <span>Subtotal sewa</span>
+                  <span class="tabular-nums fw-semibold" id="costSubtotal">Rp 0</span>
+                </div>
+                <div class="cost-row" id="costDiscountRow" hidden style="color:#166534;">
+                  <span>Diskon durasi (&gt;= 3 hari, 10%)</span>
+                  <span class="tabular-nums fw-bold" id="costDiscount">-Rp 0</span>
+                </div>
+                <div class="cost-row" id="costDeliveryRow" hidden>
+                  <span>Biaya antar area Yogyakarta</span>
+                  <span class="tabular-nums fw-semibold" id="costDelivery">Rp 15.000</span>
+                </div>
+                <div class="cost-row cost-row-total">
+                  <span>Total Estimasi</span>
+                  <span class="tabular-nums" id="costTotal">Rp 0</span>
+                </div>
+              </div>
+
+              <!-- Ringkasan Error Aksesibel (R-32, A11Y-PATTERNS) -->
+              <div id="bookingErrorSummary" class="alert-jg alert-jg-err mb-3" role="alert" tabindex="-1" hidden></div>
+
+              <!-- Form Identitas Penyewa -->
+              <form id="bookingForm" novalidate>
+                <div class="mb-3">
+                  <label for="namaPenyewa" class="form-label">Nama Lengkap Penyewa</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="namaPenyewa"
+                    name="nama_penyewa"
+                    placeholder="Nama sesuai KTP atau KTM"
+                    autocomplete="name"
+                    aria-describedby="namaPenyewaError"
+                    required
+                  >
+                  <p id="namaPenyewaError" class="field-error-text mb-0" role="alert" hidden></p>
+                </div>
+
+                <div class="mb-3">
+                  <label for="nomorWhatsapp" class="form-label">Nomor WhatsApp Aktif</label>
+                  <input
+                    type="tel"
+                    class="form-control"
+                    id="nomorWhatsapp"
+                    name="nomor_whatsapp"
+                    placeholder="08xxxxxxxxxx"
+                    autocomplete="tel"
+                    aria-describedby="nomorWhatsappError"
+                    required
+                  >
+                  <p id="nomorWhatsappError" class="field-error-text mb-0" role="alert" hidden></p>
+                </div>
+
+                <div class="mb-3">
+                  <label for="jenisJaminan" class="form-label">Kartu Identitas Jaminan (Asli)</label>
+                  <select class="form-select" id="jenisJaminan" name="jenis_jaminan" aria-describedby="jenisJaminanError" required>
+                    <option value="">Pilih jenis jaminan</option>
+                    <option value="KTP Asli">KTP Asli</option>
+                    <option value="KTM Aktif">KTM Mahasiswa Aktif</option>
+                    <option value="SIM Asli">SIM A / SIM C Asli</option>
+                  </select>
+                  <p id="jenisJaminanError" class="field-error-text mb-0" role="alert" hidden></p>
+                </div>
+
+                <div class="row g-3 mb-3">
+                  <div class="col-sm-6">
+                    <label for="tanggalAmbil" class="form-label">Tanggal Ambil</label>
+                    <input
+                      type="date"
+                      class="form-control"
+                      id="tanggalAmbil"
+                      name="tanggal_ambil"
+                      aria-describedby="tanggalAmbilError"
+                      required
+                    >
+                    <p id="tanggalAmbilError" class="field-error-text mb-0" role="alert" hidden></p>
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="tanggalKembaliDisplay" class="form-label">Estimasi Kembali</label>
+                    <input
+                      type="date"
+                      class="form-control"
+                      id="tanggalKembaliDisplay"
+                      readonly
+                      aria-label="Tanggal kembali otomatis sesuai durasi"
+                    >
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label for="metodeAmbil" class="form-label">Metode Pengambilan</label>
+                  <select class="form-select" id="metodeAmbil" name="metode_ambil">
+                    <option value="Ambil di Basecamp">Ambil di Basecamp (Rp 0)</option>
+                    <option value="Antar Area Sleman & Kota Yogyakarta">Antar Area Sleman &amp; Kota Yogyakarta (+Rp 15.000)</option>
+                  </select>
+                </div>
+
+                <div class="mb-3">
+                  <label for="catatanSewa" class="form-label">Catatan Tambahan (Opsional)</label>
+                  <textarea
+                    class="form-control"
+                    id="catatanSewa"
+                    name="catatan"
+                    rows="2"
+                    placeholder="Contoh: jam pengambilan pukul 19.00 WIB atau tujuan gunung"
+                  ></textarea>
+                </div>
+
+                <button type="submit" class="btn-jg-primary w-100" id="bookingSubmitBtn">
+                  Kirim Pesanan Sewa
+                </button>
+
+                <div id="bookingStatusBanner" role="status" aria-live="polite" hidden></div>
+              </form>
+
+              <!-- Nota Konfirmasi Booking setelah Submit Sukses -->
+              <div class="mt-4 p-3 border rounded-3" id="bookingReceiptCard" style="background:#F6F4EE;border-color:#1E3A2F !important;" hidden>
+                <h3 class="font-display text-uppercase mb-2" style="font-size:1.5rem;color:#1E3A2F;">Nota Ringkasan Booking</h3>
+                <div id="bookingReceiptContent" class="small mb-3"></div>
+                <div class="d-flex flex-wrap gap-2">
+                  <button type="button" class="btn-jg-outline-dark flex-fill" id="copyReceiptBtn">Salin Ringkasan</button>
+                  <button type="button" class="btn-jg-primary flex-fill" id="newOrderBtn">Buat Pesanan Baru</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="row g-4 align-items-start justify-content-between">
+        <div class="col-lg-5">
+          <a class="brand-mark mb-2" href="index.html">
+            <svg class="brand-logo-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="32" height="32" rx="4" stroke="#F07A48" stroke-width="2.2"/>
+              <path d="M7 26L15.5 11L21 20.5L24 15.5L29 26H7Z" fill="#F6F4EE"/>
+              <path d="M15.5 17.5L19.5 26H11.5L15.5 17.5Z" fill="#141916"/>
+            </svg>
+            <span>JejakGear</span>
+          </a>
+          <p class="small mb-2" data-config-address>[Alamat Basecamp Yogyakarta - Lengkapi bersama tim]</p>
+          <p class="small mb-0">Jam operasional: <span data-config-hours>Setiap hari, 08.00 - 21.00 WIB</span></p>
+        </div>
+        <div class="col-lg-6 text-lg-end">
+          <ul class="footer-nav-list justify-content-lg-end mb-3">
+            <li><a href="index.html">Beranda</a></li>
+            <li><a href="katalog.html">Katalog Alat</a></li>
+            <li><a href="booking.html">Rakit &amp; Booking</a></li>
+            <li><a href="panduan.html">Panduan Sewa</a></li>
+          </ul>
+          <p class="small mb-2">
+            Proyek Responsi 2 Praktikum SIM Kelas A (2026) · Kelompok 4: Rahmat Hidayat &amp; Muhammad Rizqi
+          </p>
+          <button type="button" class="motion-toggle-btn" data-motion-toggle aria-pressed="false">Gerakan: Penuh</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
